@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport – Processeur RISC 16 bits en VHDL</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #202124;
+            --text-light: #5f6368;
+            --border: #dadce0;
+            --code-bg: #1e1e2e;
+            --code-text: #cdd6f4;
+            --accent: #34a853;
+            --warning: #ea4335;
+            --info: #4285f4;
+            --section-bg: #e8f0fe;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* Header */
+        .hero {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            padding: 60px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 1;
+        }
+        .hero h1 {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .subtitle {
+            font-size: 1.15em;
+            opacity: 0.85;
+            margin-bottom: 6px;
+            position: relative;
+        }
+        .hero .meta {
+            font-size: 0.95em;
+            opacity: 0.6;
+            position: relative;
+        }
+        .hero .chip {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            padding: 4px 16px;
+            font-size: 0.85em;
+            margin: 12px 4px 0;
+            position: relative;
+        }
+
+        /* GitHub Button */
+        .github-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 24px;
+            padding: 12px 28px;
+            background: #ffffff;
+            color: #24292f;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .github-btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        .github-btn svg {
+            width: 22px; height: 22px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px 35px;
+            margin: 30px auto;
+            max-width: 960px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .toc h2 {
+            font-size: 1.3em;
+            margin-bottom: 16px;
+            color: var(--primary);
+        }
+        .toc ol {
+            padding-left: 20px;
+        }
+        .toc li {
+            margin: 6px 0;
+        }
+        .toc a {
+            color: var(--text);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--border);
+            transition: color 0.15s;
+        }
+        .toc a:hover {
+            color: var(--primary);
+        }
+        .toc ul {
+            list-style: disc;
+            padding-left: 22px;
+            margin: 4px 0;
+        }
+
+        /* Sections */
+        section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 35px 40px;
+            margin: 24px auto;
+            max-width: 960px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        section h2 {
+            font-size: 1.5em;
+            color: var(--primary);
+            border-bottom: 2px solid var(--section-bg);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        section h3 {
+            font-size: 1.15em;
+            color: var(--text);
+            margin: 28px 0 12px;
+            padding-left: 12px;
+            border-left: 3px solid var(--primary);
+        }
+
+        p { margin: 10px 0; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.92em;
+        }
+        thead th {
+            background: var(--section-bg);
+            color: var(--primary-dark);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary);
+        }
+        tbody td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        tbody tr:hover {
+            background: #f1f3f4;
+        }
+
+        /* Code blocks */
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            border-radius: 8px;
+            padding: 18px 22px;
+            overflow-x: auto;
+            font-size: 0.88em;
+            line-height: 1.6;
+            margin: 14px 0;
+        }
+        code {
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+        }
+        p code, td code, li code {
+            background: #e8eaed;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #c7254e;
+        }
+
+        /* VHDL Syntax Highlighting */
+        .kw { color: #cba6f7; font-weight: bold; }
+        .tp { color: #89b4fa; }
+        .cm { color: #6c7086; font-style: italic; }
+        .st { color: #a6e3a1; }
+        .nb { color: #fab387; }
+        .op { color: #f38ba8; }
+
+        /* Info boxes */
+        .note {
+            background: #e8f0fe;
+            border-left: 4px solid var(--info);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 14px 0;
+            font-size: 0.93em;
+        }
+        .note strong { color: var(--info); }
+
+        /* FSM Diagram */
+        .fsm-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin: 24px 0;
+            flex-wrap: wrap;
+        }
+        .fsm-state {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-align: center;
+            min-width: 90px;
+            box-shadow: 0 2px 6px rgba(26,115,232,0.3);
+        }
+        .fsm-arrow {
+            font-size: 1.5em;
+            color: var(--text-light);
+            margin: 0 6px;
+        }
+        .fsm-loop {
+            display: block;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        /* Bit field diagram */
+        .bitfield {
+            display: flex;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 18px 0;
+            font-family: 'Cascadia Code', monospace;
+            font-size: 0.85em;
+        }
+        .bitfield .field {
+            flex: 1;
+            text-align: center;
+            padding: 10px 6px;
+            border-right: 1px solid var(--border);
+        }
+        .bitfield .field:last-child { border-right: none; }
+        .bitfield .field-name {
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .bitfield .field-bits {
+            font-size: 0.8em;
+            color: var(--text-light);
+        }
+        .bf-cond { background: #fce8e6; flex: 4; }
+        .bf-op { background: #e8f0fe; flex: 4; }
+        .bf-updt { background: #fef7e0; flex: 1; }
+        .bf-imm { background: #e6f4ea; flex: 1; }
+        .bf-val { background: #f3e8fd; flex: 6; }
+
+        /* Architecture diagram */
+        .arch-diagram {
+            background: #f8f9fa;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .arch-box {
+            display: inline-block;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin: 8px;
+            background: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .arch-box.ctrl {
+            background: linear-gradient(135deg, #1a73e8, #1557b0);
+            color: white;
+            border-color: #1557b0;
+        }
+        .arch-box.alu-box {
+            background: linear-gradient(135deg, #34a853, #1e8e3e);
+            color: white;
+            border-color: #1e8e3e;
+        }
+        .arch-box.mem {
+            background: linear-gradient(135deg, #ea4335, #c5221f);
+            color: white;
+            border-color: #c5221f;
+        }
+        .arch-row {
+            margin: 10px 0;
+        }
+        .arch-arrow {
+            display: block;
+            color: var(--text-light);
+            font-size: 1.3em;
+            margin: 4px 0;
+        }
+
+        /* Bullet lists */
+        ul, ol {
+            margin: 8px 0 8px 24px;
+        }
+        li { margin: 4px 0; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            .hero h1 { font-size: 1.5em; }
+            section { padding: 20px 18px; }
+            .bitfield { font-size: 0.72em; }
+            .fsm-diagram { gap: 4px; }
+            .fsm-state { padding: 10px 12px; min-width: 60px; font-size: 0.78em; }
+        }
+
+        /* Print */
+        @media print {
+            .hero { padding: 30px 20px; }
+            section { box-shadow: none; break-inside: avoid; }
+            .github-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="hero">
+    <h1>Processeur RISC 16 bits</h1>
+    <p class="subtitle">Modélisation VHDL et Implémentation sur FPGA</p>
+    <p class="meta">Mini-Projet &mdash; Conception de circuits numériques</p>
+    <span class="chip">2 Ing - ISEOC</span>
+    <span class="chip">VHDL &bull; ModelSim</span>
+    <span class="chip">Spartan 3E</span>
+    <br>
+    <a href="https://github.com/MontassarTayachi/ProcesseurRISC.git" target="_blank" rel="noopener" class="github-btn">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code Source sur GitHub
+    </a>
+</header>
+
+<div class="container">
+
+<!-- ============ TABLE DES MATIÈRES ============ -->
+<nav class="toc">
+    <h2>Table des matières</h2>
+    <ol>
+        <li><a href="#intro">Introduction</a></li>
+        <li><a href="#specs">Spécifications du processeur</a>
+            <ul>
+                <li><a href="#registres">Registres</a></li>
+                <li><a href="#format">Format du mot d'instruction</a></li>
+                <li><a href="#isa">Jeu d'instructions</a></li>
+                <li><a href="#flags">Drapeaux de statut</a></li>
+                <li><a href="#conditions">Conditions d'exécution</a></li>
+                <li><a href="#fsm">Cycle d'exécution (FSM)</a></li>
+            </ul>
+        </li>
+        <li><a href="#archi">Architecture du processeur</a></li>
+        <li><a href="#composants">Description des composants VHDL</a>
+            <ul>
+                <li><a href="#instr_reg">Registre d'instruction</a></li>
+                <li><a href="#status_reg">Registre de statut</a></li>
+                <li><a href="#regbank">Banc de registres</a></li>
+                <li><a href="#alu">ALU</a></li>
+                <li><a href="#ctrl">Unité de contrôle</a></li>
+                <li><a href="#ram">Mémoire RAM</a></li>
+                <li><a href="#global">Architecture globale</a></li>
+            </ul>
+        </li>
+        <li><a href="#testbenches">Testbenches et validation</a></li>
+        <li><a href="#modelsim">Guide de simulation sous ModelSim</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+    </ol>
+</nav>
+
+<!-- ============ 1. INTRODUCTION ============ -->
+<section id="intro">
+    <h2>1. Introduction</h2>
+    <p>
+        Ce projet consiste à modéliser en VHDL un <strong>processeur RISC 16 bits</strong> à une adresse,
+        puis à le simuler et le valider sous ModelSim. Le processeur implémente un jeu d'instructions réduit
+        (16 instructions), un banc de 64 registres de 16 bits, une unité arithmétique et logique (ALU),
+        et une unité de contrôle basée sur une machine à états finis (FSM) à 5 étapes.
+    </p>
+    <p>
+        L'objectif est de mettre en application les notions théoriques d'<strong>architecture avancée des processeurs</strong>,
+        de <strong>modélisation VHDL</strong> et d'<strong>implémentation sur FPGA</strong>.
+    </p>
+</section>
+
+<!-- ============ 2. SPÉCIFICATIONS ============ -->
+<section id="specs">
+    <h2>2. Spécifications du processeur</h2>
+
+    <h3 id="registres">2.1 Registres</h3>
+    <p>Le processeur dispose de <strong>64 registres de 16 bits</strong> (R0 à R63) :</p>
+    <table>
+        <thead><tr><th>Registre</th><th>Numéro</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Acc</strong> (Accumulateur)</td><td>R0</td><td>Opérande source/destination par défaut</td></tr>
+            <tr><td><strong>RPC</strong> (Return PC)</td><td>R62</td><td>Adresse de retour après un appel (CAL)</td></tr>
+            <tr><td><strong>PC</strong> (Program Counter)</td><td>R63</td><td>Compteur ordinal</td></tr>
+        </tbody>
+    </table>
+
+    <h3 id="format">2.2 Format du mot d'instruction</h3>
+    <p>Le mot d'instruction est codé sur <strong>16 bits</strong> :</p>
+    <div class="bitfield">
+        <div class="field bf-cond">
+            <span class="field-name">cond</span>
+            <span class="field-bits">bits 15–12</span>
+        </div>
+        <div class="field bf-op">
+            <span class="field-name">op</span>
+            <span class="field-bits">bits 11–8</span>
+        </div>
+        <div class="field bf-updt">
+            <span class="field-name">updt</span>
+            <span class="field-bits">bit 7</span>
+        </div>
+        <div class="field bf-imm">
+            <span class="field-name">imm</span>
+            <span class="field-bits">bit 6</span>
+        </div>
+        <div class="field bf-val">
+            <span class="field-name">val</span>
+            <span class="field-bits">bits 5–0</span>
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Champ</th><th>Bits</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><code>cond</code></td><td>15–12</td><td>Prédicat conditionnant l'exécution</td></tr>
+            <tr><td><code>op</code></td><td>11–8</td><td>Opcode de l'instruction</td></tr>
+            <tr><td><code>updt</code></td><td>7</td><td>Si 1, les drapeaux de statut sont mis à jour</td></tr>
+            <tr><td><code>imm</code></td><td>6</td><td>0 → registre rX ; 1 → valeur immédiate</td></tr>
+            <tr><td><code>val</code></td><td>5–0</td><td>Numéro de registre ou valeur immédiate (6 bits)</td></tr>
+        </tbody>
+    </table>
+
+    <h3 id="isa">2.3 Jeu d'instructions</h3>
+    <p>Le processeur supporte <strong>16 instructions</strong> :</p>
+    <table>
+        <thead><tr><th>Opcode</th><th>Mnémo.</th><th>Opération</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><code>0000</code></td><td><strong>AND</strong></td><td><code>Acc = Acc AND op</code></td><td>ET logique bit à bit</td></tr>
+            <tr><td><code>0001</code></td><td><strong>OR</strong></td><td><code>Acc = Acc OR op</code></td><td>OU logique bit à bit</td></tr>
+            <tr><td><code>0010</code></td><td><strong>XOR</strong></td><td><code>Acc = Acc XOR op</code></td><td>OU exclusif bit à bit</td></tr>
+            <tr><td><code>0011</code></td><td><strong>NOT</strong></td><td><code>Acc = NOT Acc</code></td><td>Complément bit à bit</td></tr>
+            <tr><td><code>0100</code></td><td><strong>ADD</strong></td><td><code>Acc = Acc + op</code></td><td>Addition</td></tr>
+            <tr><td><code>0101</code></td><td><strong>SUB</strong></td><td><code>Acc = Acc – op</code></td><td>Soustraction</td></tr>
+            <tr><td><code>0110</code></td><td><strong>LSL</strong></td><td><code>Acc = Acc &lt;&lt; op</code></td><td>Décalage logique à gauche</td></tr>
+            <tr><td><code>0111</code></td><td><strong>LSR</strong></td><td><code>Acc = Acc &gt;&gt; op</code></td><td>Décalage logique à droite</td></tr>
+            <tr><td><code>1000</code></td><td><strong>MTA</strong></td><td><code>Acc = op</code></td><td>Move To Accumulator</td></tr>
+            <tr><td><code>1001</code></td><td><strong>MTR</strong></td><td><code>rX = op</code></td><td>Move To Register</td></tr>
+            <tr><td><code>1010</code></td><td><strong>MFA</strong></td><td><code>rX = Acc</code></td><td>Move From Accumulator</td></tr>
+            <tr><td><code>1011</code></td><td><strong>LDR</strong></td><td><code>Acc = MEM[op]</code></td><td>Load depuis la mémoire</td></tr>
+            <tr><td><code>1100</code></td><td><strong>STR</strong></td><td><code>MEM[op] = Acc</code></td><td>Store en mémoire</td></tr>
+            <tr><td><code>1101</code></td><td><strong>CAL</strong></td><td><code>RPC=PC+1; PC=op</code></td><td>Appel de sous-programme</td></tr>
+            <tr><td><code>1110</code></td><td><strong>RET</strong></td><td><code>PC = RPC</code></td><td>Retour de sous-programme</td></tr>
+            <tr><td><code>1111</code></td><td><strong>STP</strong></td><td>Halt</td><td>Arrêt du processeur</td></tr>
+        </tbody>
+    </table>
+
+    <p><strong>Syntaxe :</strong> <code>&lt;mnémonique&gt;{&lt;cond&gt;}{S} operand</code></p>
+    <p><strong>Exemples :</strong></p>
+    <ul>
+        <li><code>ANDT r1</code> → Toujours : Acc = Acc AND r1, sans mise à jour des flags</li>
+        <li><code>SUBF 0x23</code> → Jamais exécutée (condition False)</li>
+        <li><code>MTAP r3</code> → Si Z=0 et N=0 : Acc = r3</li>
+        <li><code>MTAN 0xAC</code> → Si N=1 : Acc = 0x00AC</li>
+    </ul>
+
+    <h3 id="flags">2.4 Drapeaux de statut</h3>
+    <p>Le registre de statut contient <strong>4 drapeaux</strong> :</p>
+    <table>
+        <thead><tr><th>Bit</th><th>Drapeau</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td>3</td><td><strong>Z</strong> (Zero)</td><td>1 si le résultat est nul</td></tr>
+            <tr><td>2</td><td><strong>N</strong> (Negative)</td><td>1 si le résultat est négatif (bit 15 = 1)</td></tr>
+            <tr><td>1</td><td><strong>C</strong> (Carry)</td><td>1 si dépassement de capacité non signé</td></tr>
+            <tr><td>0</td><td><strong>V</strong> (oVerflow)</td><td>1 si dépassement de capacité signé</td></tr>
+        </tbody>
+    </table>
+    <p><strong>Règles de mise à jour :</strong></p>
+    <ul>
+        <li><strong>Instructions logiques</strong> (AND, OR, XOR, NOT) : mettent à jour <strong>uniquement Z et N</strong></li>
+        <li><strong>ADD</strong> : Overflow si deux opérandes de même signe → résultat de signe opposé</li>
+        <li><strong>SUB (A−B)</strong> : Overflow si signes opposés et signe(résultat) ≠ signe(A)</li>
+        <li><strong>LSL / LSR</strong> : C = OR des bits éjectés ; V = 1 si changement de signe</li>
+        <li>Les flags ne sont mis à jour que si <code>updt</code> (bit 7) = 1</li>
+    </ul>
+
+    <h3 id="conditions">2.5 Conditions d'exécution</h3>
+    <table>
+        <thead><tr><th>Code</th><th>Mnémo.</th><th>Condition</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><code>0001</code></td><td><strong>T</strong></td><td>Toujours</td><td>Exécution inconditionnelle</td></tr>
+            <tr><td><code>0010</code></td><td><strong>Z</strong></td><td>Z = 1</td><td>Si résultat nul</td></tr>
+            <tr><td><code>0011</code></td><td><strong>NZ</strong></td><td>Z = 0</td><td>Si résultat non nul</td></tr>
+            <tr><td><code>0100</code></td><td><strong>P</strong></td><td>Z=0 ∧ N=0</td><td>Si résultat positif</td></tr>
+            <tr><td><code>0101</code></td><td><strong>N</strong></td><td>N = 1</td><td>Si résultat négatif</td></tr>
+            <tr><td><code>0110</code></td><td><strong>C</strong></td><td>C = 1</td><td>Si carry</td></tr>
+            <tr><td><code>0111</code></td><td><strong>NC</strong></td><td>C = 0</td><td>Si pas de carry</td></tr>
+            <tr><td><code>1000</code></td><td><strong>V</strong></td><td>V = 1</td><td>Si overflow</td></tr>
+            <tr><td><code>1001</code></td><td><strong>NV</strong></td><td>V = 0</td><td>Si pas d'overflow</td></tr>
+            <tr><td><code>0000</code>, autres</td><td><strong>F</strong></td><td>Jamais</td><td>Instruction ignorée</td></tr>
+        </tbody>
+    </table>
+
+    <h3 id="fsm">2.6 Cycle d'exécution (FSM)</h3>
+    <p>Toutes les instructions prennent <strong>5 cycles</strong> processeur :</p>
+    <div class="fsm-diagram">
+        <div class="fsm-state">FETCH1</div>
+        <span class="fsm-arrow">→</span>
+        <div class="fsm-state">FETCH2</div>
+        <span class="fsm-arrow">→</span>
+        <div class="fsm-state">DECODE</div>
+        <span class="fsm-arrow">→</span>
+        <div class="fsm-state">EXEC</div>
+        <span class="fsm-arrow">→</span>
+        <div class="fsm-state">STORE</div>
+        <span class="fsm-arrow">↩</span>
+    </div>
+    <span class="fsm-loop">STORE → FETCH1 (sauf STP → reste dans STORE)</span>
+
+    <table>
+        <thead><tr><th>État</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr><td><strong>FETCH1</strong></td><td>PC est mis sur le bus d'adresse vers la mémoire</td></tr>
+            <tr><td><strong>FETCH2</strong></td><td>Le mot d'instruction est stocké dans le registre d'instruction</td></tr>
+            <tr><td><strong>DECODE</strong></td><td>Les opérandes sont stockées dans op1 et op2</td></tr>
+            <tr><td><strong>EXEC</strong></td><td>L'ALU calcule ; accès mémoire (LDR/STR) ; PC ← PC+1 ; si CAL : RPC ← PC+1</td></tr>
+            <tr><td><strong>STORE</strong></td><td>Le résultat ALU ou donnée RAM est écrit dans le registre cible</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ============ 3. ARCHITECTURE ============ -->
+<section id="archi">
+    <h2>3. Architecture du processeur</h2>
+
+    <div class="arch-diagram">
+        <div class="arch-row">
+            <div class="arch-box ctrl">UNITÉ DE CONTRÔLE (FSM)</div>
+        </div>
+        <span class="arch-arrow">▼ signaux de commande ▼</span>
+        <div class="arch-row">
+            <div class="arch-box">REGISTRE D'INSTR.<br><small>16 bits</small></div>
+            <div class="arch-box">BANC DE REGISTRES<br><small>64 × 16 bits</small></div>
+            <div class="arch-box">REG. STATUT<br><small>4 bits (Z,N,C,V)</small></div>
+        </div>
+        <span class="arch-arrow">▼</span>
+        <div class="arch-row">
+            <div class="arch-box alu-box">ALU — 16 opérations<br><small>op1 (Acc) &amp; op2 (Rx/imm) → result + flags</small></div>
+        </div>
+        <span class="arch-arrow">▼</span>
+        <div class="arch-row">
+            <div class="arch-box mem">RAM 256 × 16 bits<br><small>addr → dout &nbsp;|&nbsp; din → we</small></div>
+        </div>
+    </div>
+
+    <p><strong>Signaux de contrôle :</strong></p>
+    <table>
+        <thead><tr><th>Signal</th><th>Rôle</th></tr></thead>
+        <tbody>
+            <tr><td><code>instr_ce</code></td><td>Clock enable du registre d'instruction</td></tr>
+            <tr><td><code>status_ce</code></td><td>Clock enable du registre de statut</td></tr>
+            <tr><td><code>acc_ce</code></td><td>Clock enable de l'accumulateur (R0)</td></tr>
+            <tr><td><code>pc_ce</code></td><td>Clock enable du PC (R63)</td></tr>
+            <tr><td><code>rpc_ce</code></td><td>Clock enable du RPC (R62)</td></tr>
+            <tr><td><code>rx_ce</code></td><td>Clock enable du registre sélectionné par <code>val</code></td></tr>
+            <tr><td><code>ram_we</code></td><td>Write enable de la RAM</td></tr>
+            <tr><td><code>sel_ram_addr</code></td><td>0 → PC sur bus adresse ; 1 → résultat ALU</td></tr>
+            <tr><td><code>sel_op1</code></td><td>0 → Acc comme opérande 1 ; 1 → PC</td></tr>
+            <tr><td><code>sel_rf_din</code></td><td>0 → résultat ALU ; 1 → donnée RAM</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ============ 4. COMPOSANTS VHDL ============ -->
+<section id="composants">
+    <h2>4. Description des composants VHDL</h2>
+
+    <h3 id="instr_reg">4.1 Registre d'instruction — <code>instr_reg.vhd</code></h3>
+    <p>Registre 16 bits avec reset asynchrone et clock enable. Stocke le mot d'instruction lu depuis la RAM durant FETCH2.</p>
+<pre><code><span class="kw">entity</span> <span class="tp">instr_reg</span> <span class="kw">is</span>
+    <span class="kw">port</span> (
+        clk, reset, ce : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        i              : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        o              : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>)
+    );
+<span class="kw">end</span> instr_reg;</code></pre>
+    <ul>
+        <li><code>reset = '1'</code> → sortie remise à zéro</li>
+        <li>Front montant de <code>clk</code> avec <code>ce = '1'</code> → stocke la valeur sur <code>i</code></li>
+    </ul>
+
+    <h3 id="status_reg">4.2 Registre de statut — <code>status_reg.vhd</code></h3>
+    <p>Registre 4 bits stockant les drapeaux Z, N, C, V provenant de l'ALU.</p>
+<pre><code><span class="kw">entity</span> <span class="tp">status_reg</span> <span class="kw">is</span>
+    <span class="kw">port</span> (
+        clk, reset, ce : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        i              : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">3</span> <span class="kw">downto</span> <span class="nb">0</span>);  <span class="cm">-- Z, N, C, V</span>
+        o              : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">3</span> <span class="kw">downto</span> <span class="nb">0</span>)
+    );
+<span class="kw">end</span> status_reg;</code></pre>
+    <p>Même topologie que le registre d'instruction, mais sur 4 bits. Mise à jour uniquement si <code>ce = '1'</code>.</p>
+
+    <h3 id="regbank">4.3 Banc de registres — <code>register_bank.vhd</code></h3>
+    <p>Banc de <strong>64 registres de 16 bits</strong> :</p>
+    <ul>
+        <li><strong>Lecture asynchrone</strong> : R0 (Acc) et R63 (PC) en permanence ; Rx via <code>rx_num</code></li>
+        <li><strong>Écriture synchrone</strong> via 4 clock enable indépendants</li>
+    </ul>
+<pre><code><span class="kw">entity</span> <span class="tp">register_bank</span> <span class="kw">is</span>
+    <span class="kw">port</span> (
+        clk, reset       : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        din              : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        acc_ce, pc_ce, rpc_ce, rx_ce : <span class="kw">in</span> <span class="tp">std_logic</span>;
+        rx_num           : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">5</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        rx_out           : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        acc_out          : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        pc_out           : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>)
+    );
+<span class="kw">end</span> register_bank;</code></pre>
+    <table>
+        <thead><tr><th>Signal CE</th><th>Registre cible</th></tr></thead>
+        <tbody>
+            <tr><td><code>acc_ce</code></td><td>R0 (accumulateur)</td></tr>
+            <tr><td><code>pc_ce</code></td><td>R63 (program counter)</td></tr>
+            <tr><td><code>rpc_ce</code></td><td>R62 (return PC)</td></tr>
+            <tr><td><code>rx_ce</code></td><td>Registre sélectionné par <code>rx_num</code></td></tr>
+        </tbody>
+    </table>
+
+    <h3 id="alu">4.4 Unité Arithmétique et Logique — <code>alu.vhd</code></h3>
+    <p>L'ALU réalise <strong>16 opérations</strong> sélectionnées par l'opcode :</p>
+<pre><code><span class="kw">entity</span> <span class="tp">alu</span> <span class="kw">is</span>
+    <span class="kw">port</span> (
+        op      : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">3</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        a       : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);  <span class="cm">-- opérande 1 (Acc)</span>
+        b       : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);  <span class="cm">-- opérande 2</span>
+        result  : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        flags   : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">3</span> <span class="kw">downto</span> <span class="nb">0</span>)   <span class="cm">-- Z, N, C, V</span>
+    );
+<span class="kw">end</span> alu;</code></pre>
+
+    <table>
+        <thead><tr><th>Opcode</th><th>Opération</th><th>Flags mis à jour</th></tr></thead>
+        <tbody>
+            <tr><td><code>0000</code> AND</td><td><code>a AND b</code></td><td>Z, N uniquement</td></tr>
+            <tr><td><code>0001</code> OR</td><td><code>a OR b</code></td><td>Z, N uniquement</td></tr>
+            <tr><td><code>0010</code> XOR</td><td><code>a XOR b</code></td><td>Z, N uniquement</td></tr>
+            <tr><td><code>0011</code> NOT</td><td><code>NOT a</code></td><td>Z, N uniquement</td></tr>
+            <tr><td><code>0100</code> ADD</td><td><code>a + b</code> (17 bits)</td><td>Z, N, C, V</td></tr>
+            <tr><td><code>0101</code> SUB</td><td><code>a – b</code> (17 bits)</td><td>Z, N, C, V</td></tr>
+            <tr><td><code>0110</code> LSL</td><td>Décalage gauche itératif</td><td>Z, N, C (bits éjectés), V</td></tr>
+            <tr><td><code>0111</code> LSR</td><td>Décalage droite itératif</td><td>Z, N, C (bits éjectés), V</td></tr>
+            <tr><td><code>1000</code>–<code>1110</code></td><td>Pass-through</td><td>Z, N</td></tr>
+            <tr><td><code>1111</code> STP</td><td>Résultat = 0</td><td>—</td></tr>
+        </tbody>
+    </table>
+    <div class="note"><strong>Note :</strong> Le carry pour les décalages est calculé par un OR cumulatif de tous les bits éjectés. L'overflow est détecté si le signe du résultat diffère de l'original.</div>
+
+    <h3 id="ctrl">4.5 Unité de contrôle — <code>control_unit.vhd</code></h3>
+    <p>Machine à états finis (FSM) qui génère les signaux de commande :</p>
+<pre><code><span class="kw">entity</span> <span class="tp">control_unit</span> <span class="kw">is</span>
+    <span class="kw">port</span> (
+        clk, reset    : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        instr         : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        status        : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(<span class="nb">3</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        instr_ce, status_ce, acc_ce, pc_ce  : <span class="kw">out</span> <span class="tp">std_logic</span>;
+        rpc_ce, rx_ce, ram_we               : <span class="kw">out</span> <span class="tp">std_logic</span>;
+        sel_ram_addr, sel_op1, sel_rf_din   : <span class="kw">out</span> <span class="tp">std_logic</span>;
+        state_out     : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">2</span> <span class="kw">downto</span> <span class="nb">0</span>)
+    );
+<span class="kw">end</span> control_unit;</code></pre>
+
+    <p><strong>Table des micro-instructions :</strong></p>
+    <table>
+        <thead><tr><th>État</th><th>Signaux actifs</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><strong>FETCH1</strong></td><td><code>sel_ram_addr='0'</code></td><td>PC → bus adresse RAM</td></tr>
+            <tr><td><strong>FETCH2</strong></td><td><code>instr_ce='1'</code></td><td>RAM → registre d'instruction</td></tr>
+            <tr><td><strong>DECODE</strong></td><td>(aucun)</td><td>Préparation op1, op2</td></tr>
+            <tr><td><strong>EXEC</strong></td><td><code>pc_ce</code>, cond: <code>status_ce</code>, <code>rpc_ce</code>, <code>ram_we</code></td><td>ALU ; PC+1 ; mémoire LDR/STR</td></tr>
+            <tr><td><strong>STORE</strong></td><td>cond: <code>acc_ce</code>, <code>rx_ce</code>, <code>pc_ce</code>, <code>sel_rf_din</code></td><td>Écriture résultat</td></tr>
+        </tbody>
+    </table>
+
+    <h3 id="ram">4.6 Mémoire RAM — <code>ram.vhd</code></h3>
+    <p>Mémoire de <strong>256 mots de 16 bits</strong> :</p>
+<pre><code><span class="kw">entity</span> <span class="tp">ram</span> <span class="kw">is</span>
+    <span class="kw">generic</span> (ADDR_WIDTH : <span class="tp">integer</span> := <span class="nb">16</span>; DATA_WIDTH : <span class="tp">integer</span> := <span class="nb">16</span>; DEPTH : <span class="tp">integer</span> := <span class="nb">256</span>);
+    <span class="kw">port</span> (
+        clk  : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        we   : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        addr : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(ADDR_WIDTH-<span class="nb">1</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        din  : <span class="kw">in</span>  <span class="tp">std_logic_vector</span>(DATA_WIDTH-<span class="nb">1</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        dout : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(DATA_WIDTH-<span class="nb">1</span> <span class="kw">downto</span> <span class="nb">0</span>)
+    );
+<span class="kw">end</span> ram;</code></pre>
+    <div class="note"><strong>Note :</strong> Écriture synchrone, lecture asynchrone. Seuls les 8 bits de poids faible de l'adresse sont utilisés.</div>
+
+    <h3 id="global">4.7 Architecture globale — <code>processeur.vhd</code></h3>
+    <p>Intègre tous les composants dans un fichier unique avec description comportementale RTL :</p>
+<pre><code><span class="kw">entity</span> <span class="tp">processeur</span> <span class="kw">is</span>
+    <span class="kw">port</span> (
+        clk       : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        reset     : <span class="kw">in</span>  <span class="tp">std_logic</span>;
+        state_out : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">2</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        acc_dbg   : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>);
+        pc_dbg    : <span class="kw">out</span> <span class="tp">std_logic_vector</span>(<span class="nb">15</span> <span class="kw">downto</span> <span class="nb">0</span>)
+    );
+<span class="kw">end</span> processeur;</code></pre>
+
+    <p><strong>Programme de test pré-chargé en RAM :</strong></p>
+    <table>
+        <thead><tr><th>Adresse</th><th>Code</th><th>Instruction</th><th>Effet</th></tr></thead>
+        <tbody>
+            <tr><td>0x00</td><td><code>0x1845</code></td><td><code>MTAT 5</code></td><td>Acc = 5</td></tr>
+            <tr><td>0x01</td><td><code>0x14C3</code></td><td><code>ADDTS 3</code></td><td>Acc = 5 + 3 = 8</td></tr>
+            <tr><td>0x02</td><td><code>0x15C2</code></td><td><code>SUBTS 2</code></td><td>Acc = 8 − 2 = 6</td></tr>
+            <tr><td>0x03</td><td><code>0x1F00</code></td><td><code>STPT</code></td><td>Arrêt du processeur</td></tr>
+        </tbody>
+    </table>
+
+    <p><strong>Encodage détaillé de <code>MTAT 5</code> (0x1845) :</strong></p>
+<pre><code>cond=<span class="nb">0001</span> | op=<span class="nb">1000</span> | updt=<span class="nb">0</span> | imm=<span class="nb">1</span> | val=<span class="nb">000101</span>
+  T(true)    MTA      non     imm      5
+= <span class="nb">0001_1000_0100_0101</span> = <span class="st">0x1845</span></code></pre>
+</section>
+
+<!-- ============ 5. TESTBENCHES ============ -->
+<section id="testbenches">
+    <h2>5. Testbenches et validation</h2>
+
+    <h3>5.1 Testbench ALU — <code>tb_alu.vhd</code></h3>
+    <table>
+        <thead><tr><th>#</th><th>Opération</th><th>Entrées</th><th>Résultat attendu</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>AND</td><td><code>0xFF0F AND 0x0FF0</code></td><td><code>0x0F00</code></td></tr>
+            <tr><td>2</td><td>OR</td><td><code>0xFF00 OR 0x00FF</code></td><td><code>0xFFFF</code></td></tr>
+            <tr><td>3</td><td>ADD</td><td><code>0x0005 + 0x0003</code></td><td><code>0x0008</code></td></tr>
+            <tr><td>4</td><td>SUB</td><td><code>0x000A − 0x0003</code></td><td><code>0x0007</code></td></tr>
+            <tr><td>5</td><td>ADD overflow</td><td><code>0x7FFF + 0x0001</code></td><td><code>0x8000</code>, V=1</td></tr>
+            <tr><td>6</td><td>NOT</td><td><code>NOT 0x00FF</code></td><td><code>0xFF00</code></td></tr>
+            <tr><td>7</td><td>LSL</td><td><code>0x0001 &lt;&lt; 1</code></td><td><code>0x0002</code></td></tr>
+            <tr><td>8</td><td>MTA</td><td><code>b = 0x1234</code></td><td><code>0x1234</code></td></tr>
+        </tbody>
+    </table>
+
+    <h3>5.2 Testbench Banc de registres — <code>tb_register_bank.vhd</code></h3>
+    <table>
+        <thead><tr><th>#</th><th>Action</th><th>Vérification</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>Écriture <code>0xABCD</code> dans Acc via <code>acc_ce</code></td><td><code>acc_out = 0xABCD</code></td></tr>
+            <tr><td>2</td><td>Écriture <code>0x1234</code> dans R5 via <code>rx_ce</code></td><td><code>rx_out = 0x1234</code></td></tr>
+            <tr><td>3</td><td>Écriture <code>0x0010</code> dans PC via <code>pc_ce</code></td><td><code>pc_out = 0x0010</code></td></tr>
+        </tbody>
+    </table>
+
+    <h3>5.3 Testbench Processeur complet — <code>tb_processeur.vhd</code></h3>
+    <p><strong>Programme exécuté :</strong></p>
+    <ol>
+        <li><code>MTAT 5</code> → Acc = 5</li>
+        <li><code>ADDTS 3</code> → Acc = 8</li>
+        <li><code>SUBTS 2</code> → Acc = 6</li>
+        <li><code>STPT</code> → Halt</li>
+    </ol>
+    <p><strong>Résultats attendus après 30 cycles :</strong></p>
+    <ul>
+        <li><code>Acc = 0x0006</code></li>
+        <li><code>PC = 0x0003</code></li>
+    </ul>
+    <p><strong>Chronogramme attendu :</strong></p>
+<pre><code>Cycle :  1    2    3    4    5    6    7    8    ...  20
+State : F1   F2   DEC  EXE  STO  F1   F2   DEC  ...  STO(halt)
+  PC  :  0    0    0    0    1    1    1    1    ...   3
+  Acc :  0    0    0    0    0    5    5    5    ...   6</code></pre>
+</section>
+
+<!-- ============ 6. MODELSIM ============ -->
+<section id="modelsim">
+    <h2>6. Guide de simulation sous ModelSim</h2>
+
+    <h3>Compilation</h3>
+<pre><code><span class="cm"># Créer la bibliothèque de travail</span>
+vlib work
+
+<span class="cm"># Compiler les composants individuels</span>
+vcom -93 status_reg.vhd
+vcom -93 instr_reg.vhd
+vcom -93 register_bank.vhd
+vcom -93 alu.vhd
+vcom -93 control_unit.vhd
+vcom -93 ram.vhd
+
+<span class="cm"># Compiler l'architecture globale</span>
+vcom -93 processeur.vhd
+
+<span class="cm"># Compiler les testbenches</span>
+vcom -93 tb_alu.vhd
+vcom -93 tb_register_bank.vhd
+vcom -93 tb_processeur.vhd</code></pre>
+
+    <h3>Simulation</h3>
+<pre><code><span class="cm"># Testbench ALU</span>
+vsim work.tb_alu
+run -all
+
+<span class="cm"># Testbench banc de registres</span>
+vsim work.tb_register_bank
+run -all
+
+<span class="cm"># Processeur complet</span>
+vsim work.tb_processeur
+add wave -r /*
+run 500 ns</code></pre>
+
+    <h3>Signaux à observer</h3>
+<pre><code>add wave /tb_processeur/uut/clk
+add wave /tb_processeur/uut/reset
+add wave /tb_processeur/uut/state_r
+add wave /tb_processeur/uut/instr_word
+add wave -radix hex /tb_processeur/uut/regs(0)
+add wave -radix hex /tb_processeur/uut/regs(63)
+add wave -radix hex /tb_processeur/uut/alu_result
+add wave /tb_processeur/uut/status
+add wave /tb_processeur/uut/cond_ok</code></pre>
+</section>
+
+<!-- ============ 7. CONCLUSION ============ -->
+<section id="conclusion">
+    <h2>7. Conclusion</h2>
+    <p>Ce projet implémente un <strong>processeur RISC 16 bits complet</strong> en VHDL comprenant :</p>
+    <ul>
+        <li><strong>64 registres</strong> de 16 bits avec accès asynchrone en lecture</li>
+        <li><strong>16 instructions</strong> : arithmétiques, logiques, transfert, mémoire et contrôle de flux</li>
+        <li><strong>Exécution conditionnelle</strong> basée sur 10 prédicats et 4 drapeaux de statut</li>
+        <li><strong>Pipeline à 5 étapes</strong> : FETCH1 → FETCH2 → DECODE → EXEC → STORE</li>
+        <li><strong>Mémoire RAM</strong> de 256 mots de 16 bits</li>
+    </ul>
+
+    <p><strong>Fichiers VHDL du projet :</strong></p>
+    <table>
+        <thead><tr><th>Fichier</th><th>Description</th><th>Lignes</th></tr></thead>
+        <tbody>
+            <tr><td><code>instr_reg.vhd</code></td><td>Registre d'instruction 16 bits</td><td>27</td></tr>
+            <tr><td><code>status_reg.vhd</code></td><td>Registre de statut 4 bits</td><td>26</td></tr>
+            <tr><td><code>register_bank.vhd</code></td><td>Banc de 64 registres 16 bits</td><td>57</td></tr>
+            <tr><td><code>alu.vhd</code></td><td>Unité arithmétique et logique</td><td>116</td></tr>
+            <tr><td><code>control_unit.vhd</code></td><td>Unité de contrôle (FSM)</td><td>170</td></tr>
+            <tr><td><code>ram.vhd</code></td><td>Mémoire RAM 256×16</td><td>38</td></tr>
+            <tr><td><code>processeur.vhd</code></td><td>Architecture globale intégrée</td><td>~265</td></tr>
+            <tr><td><code>tb_alu.vhd</code></td><td>Testbench ALU</td><td>~60</td></tr>
+            <tr><td><code>tb_register_bank.vhd</code></td><td>Testbench banc de registres</td><td>~55</td></tr>
+            <tr><td><code>tb_processeur.vhd</code></td><td>Testbench processeur complet</td><td>~60</td></tr>
+        </tbody>
+    </table>
+
+    <p>La validation par simulation sous ModelSim confirme le bon fonctionnement de chaque composant individuellement ainsi que du processeur dans son ensemble.</p>
+
+    <div style="text-align:center; margin-top:30px;">
+        <a href="https://github.com/MontassarTayachi/ProcesseurRISC.git" target="_blank" rel="noopener" class="github-btn">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            Voir le code source sur GitHub
+        </a>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    Mini-Projet Processeur RISC 16 bits &mdash; Conception de circuits numériques &mdash; 2 Ing ISEOC
+    <br>
+    <a href="https://github.com/MontassarTayachi/ProcesseurRISC.git" target="_blank" rel="noopener">github.com/MontassarTayachi/ProcesseurRISC</a>
+</footer>
+
+</body>
+</html>
